@@ -1,0 +1,10 @@
+name,model,mode,optimizer,lr,augment,batchnorm,class_weight,epochs_run,params_total,train_time_s,val_accuracy,val_macro_f1
+baseline,logreg(HSV+HOG),-,lbfgs,-,False,-,False,-,11358,76.5,0.9065,0.9031
+cnn,cnn,-,adam,0.001,True,True,False,12,423526,489.2,0.9106,0.9059
+efficientnet_finetune,efficientnet,finetune,adam,0.001,True,-,False,45,4057257,1530.3,0.999,0.9989
+mobilenet_finetune,mobilenet,finetune,adam,0.001,True,-,False,45,942582,633.3,0.9974,0.9976
+cnn_noaug,cnn,-,adam,0.001,False,True,False,22,423526,571.3,0.9714,0.9703
+cnn_nobn,cnn,-,adam,0.001,True,False,False,30,422086,555.8,0.9826,0.982
+cnn_sgd,cnn,-,sgd,0.01,True,True,False,17,423526,676.3,0.9208,0.9151
+cnn_drop0,cnn,-,adam,0.001,True,True,False,9,423526,400.2,0.9311,0.9293
+cnn_lrs,cnn,-,adam,0.001,True,True,False,27,423526,1087.1,0.9566,0.9554

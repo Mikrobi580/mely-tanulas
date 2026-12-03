@@ -1,0 +1,12 @@
+               precision    recall  f1-score   support
+
+  fresh_apple       0.92      0.90      0.91       287
+ fresh_banana       0.94      0.97      0.95       280
+ fresh_orange       0.91      0.90      0.90       256
+ rotten_apple       0.87      0.88      0.87       427
+rotten_banana       0.96      0.96      0.96       391
+rotten_orange       0.85      0.83      0.84       302
+
+     accuracy                           0.91      1943
+    macro avg       0.91      0.91      0.91      1943
+ weighted avg       0.91      0.91      0.91      1943
