@@ -4,7 +4,9 @@ A projekt követelményei szerint a generatív MI-eszközök használatát dokum
 
 | Eszköz | Mire használtam | Mit ellenőriztem vagy módosítottam én |
 |---|---|---|
-| Claude (Anthropic) | Témaválasztás, repószerkezet, a kezdeti kódváz (adatelőkészítés, modellek, tanítás, kiértékelés, Grad-CAM, Gradio demó) és a README váza | *(kitöltendő: mit néztél át, mit írtál át, mit értettél meg; pl. a csoportos felosztás működése, az EfficientNet fine-tuning BatchNorm-kezelése)* |
+| Claude (Anthropic) | Témaötletek; a teljes kódváz (adatletöltés, adattisztítás és csoportos felosztás, baseline, saját CNN, transfer learning, tanítás, kiértékelés, Grad-CAM, Gradio demó); a Colab-lépések; az eredmények elemzése (hibák csoportosítása, az adatszivárgás felismerése a fájlnevekből); a README és a prezentáció szövege | Én választottam a témát a javasolt lehetőségek közül; én futtattam le Colabban az adatelőkészítést és minden tanítást; a duplikátumriport alapján döntöttünk a pHash-küszöb csökkentéséről (6 → 4); én töltöttem fel a repót. A kódot és a döntéseket átnéztem, a bemutatóra felkészültem rájuk. |
+
+A commitok üzenetében a „Co-Authored-By: Claude” sor jelzi az MI közreműködését.
 
 ## Amit érteni kell (a bemutatón kérdezhetnek róla)
 - Miért kell csoportos felosztás, és mi az adatszivárgás ebben az adatkészletben.
