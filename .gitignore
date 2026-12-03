@@ -1,0 +1,13 @@
+# adatok és modellsúlyok nem kerülnek a repóba (a letöltő és előkészítő szkript újra előállítja)
+data/raw/
+data/processed/
+models/
+*.zip
+kaggle.json
+
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+.DS_Store
