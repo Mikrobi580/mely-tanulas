@@ -104,7 +104,7 @@ A végső modellt a **validációs** eredmény alapján választottam (Efficient
 ### 5.2 Következtetések
 - **Transfer learning:** már a befagyasztott backbone (csak új fej) ~0,992 validációs pontosságot ad; a fine-tuning 0,999-re viszi. A MobileNet szinte ugyanolyan jó, 4× kisebb és 2,4× gyorsabban tanul, ezért beágyazott vagy mobil alkalmazásra azt választanám.
 - **Baseline vs. CNN:** az alap CNN alig jobb a színhisztogramos baseline-nál. A rothadás nagyrészt színváltozás, amit egyszerű jellemzők is megfognak.
-- **Stabilitás:** az alap CNN validációs pontossága epochonként 0,64 és 0,92 között ugrált, így az early stopping egy rossz pontot fogott meg. A learning rate csökkentése (ReduceLROnPlateau) +5 pontot hozott.
+- **Stabilitás:** az alap CNN validációs pontossága epochonként 0,73 és 0,91 között ugrált (a 10. epochban 0,77), így az early stopping egy rossz pontot fogott meg. A learning rate csökkentése (ReduceLROnPlateau) +5 pontot hozott.
 - **BatchNorm nélkül lett a legjobb CNN.** Hipotézis: erős augmentationnél a batchenként számolt statisztika eltér a kiértékeléskor használt mozgóátlagtól, ettől ugrál a validáció.
 - **Augmentation nélkül** gyorsabb (22 s vs. 40 s epochonként), és a nyilvános teszten jobb, mert a Kaggle-képek egységesek. Valós fotókon ez megfordulhat (saját teszthalmazzal ellenőrizendő).
 - **SGD** ugyanennyi epoch alatt lassabban konvergált, mint az Adam.
