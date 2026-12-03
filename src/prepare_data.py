@@ -17,10 +17,11 @@ Lépések:
 
 Kimenet: data/splits.csv és results/data_report.md + ábra.
 
-Futtatás:  python src/prepare_data.py [--hamming 4]
+Futtatás:  python src/prepare_data.py [--hamming 2]
 """
 import argparse
 import hashlib
+import re
 import shutil
 from pathlib import Path
 
@@ -79,6 +80,38 @@ def save_processed(row):
     return dst.relative_to(ROOT).as_posix()
 
 
+AUG_PREFIX = re.compile(r"^((rotated_by_\d+|saltandpepper|vertical_flip|translation)_)+", re.IGNORECASE)
+
+
+def base_photo(path):
+    """A Kaggle-fájlnévből az eredeti fotó azonosítója.
+    Pl. 'rotated_by_30_Screen Shot 2018-06-08 at 5.07.05 PM.png' -> 'screen shot 2018-06-08 at 5.07.05 pm'.
+    A datasetben a képek nagy része ugyanannak a fotónak elforgatott (30/60 fok), zajosított,
+    tükrözött vagy eltolt változata; ezeket a pHash 30/60 fokos forgatásnál nem ismeri fel."""
+    stem = Path(path).stem
+    return AUG_PREFIX.sub("", stem).strip().lower()
+
+
+def merge_groups(groups, keys):
+    """Két kép egy csoportba kerül, ha a pHash-csoportjuk VAGY az alapfotó-azonosítójuk közös."""
+    parent = {}
+
+    def find(x):
+        parent.setdefault(x, x)
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for g, k in zip(groups, keys):
+        ra, rb = find(("g", g)), find(("k", k))
+        if ra != rb:
+            parent[rb] = ra
+    roots = [find(("g", g)) for g in groups]
+    ids = {r: i for i, r in enumerate(dict.fromkeys(roots))}
+    return np.array([ids[r] for r in roots])
+
+
 def group_near_duplicates(hashes, max_dist):
     """Union-find: két kép egy csoport, ha a pHash Hamming-távolsága <= max_dist."""
     n = len(hashes)
@@ -123,7 +156,7 @@ def grouped_split(df):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--hamming", type=int, default=4, help="pHash távolság küszöb a közel-duplikátumokhoz")
+    ap.add_argument("--hamming", type=int, default=2, help="pHash távolság küszöb a közel-duplikátumokhoz")
     args = ap.parse_args()
 
     RESULTS_DIR.mkdir(exist_ok=True)
@@ -148,10 +181,18 @@ def main():
     own = df[df["source"] == "own"].reset_index(drop=True)
 
     # 2) közel-duplikátum csoportok; vegyes címkéjű csoport = lehetséges hibás címke
-    pub["group"] = group_near_duplicates(pub["phash"].tolist(), args.hamming)
+    ph_groups = group_near_duplicates(pub["phash"].tolist(), args.hamming)
+    report.append(f"- pHash-csoportok (forgatás-invariáns, távolság <= {args.hamming}): {len(set(ph_groups))} csoport")
+    pub["base"] = pub["path"].map(base_photo)
+    pub["group"] = merge_groups(ph_groups, pub["base"])
+    report.append(f"- Különböző alapfotó a fájlnevek alapján: {pub['base'].nunique()} "
+                  f"(átlagosan {len(pub) / pub['base'].nunique():.1f} változat fotónként: eredeti, 30/60 fokos forgatás, "
+                  f"só-bors zaj, tükrözés, eltolás)")
+    multi = pub.groupby("base")["label"].nunique()
+    report.append(f"- Alapfotó több osztályban (hibás címke vagy névütközés): {(multi > 1).sum()}")
     sizes = pub["group"].value_counts()
     mixed = pub.groupby("group")["label"].nunique()
-    report.append(f"- Közel-duplikátum csoportok (pHash, forgatás-invariáns, távolság <= {args.hamming}): "
+    report.append(f"- Végső csoportok (pHash + alapfotó): "
                   f"{len(sizes)} csoport {len(pub)} képből; legnagyobb csoport: {sizes.max()} kép; "
                   f"{(sizes > 1).sum()} csoportban van több kép")
     if sizes.max() > 0.05 * len(pub):
